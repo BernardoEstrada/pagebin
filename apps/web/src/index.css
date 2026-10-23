@@ -1,0 +1,30 @@
+/*
+ * App styles. Tailwind + daisyUI generate utilities/components for the classes used in this app;
+ * the design system supplies every theme (data-theme="…") and its component overrides.
+ * daisyUI's built-in themes are disabled — all themes come from @bernardoestrada/design-system.
+ */
+/* Design-system CSS first: it ships its own compiled utilities, and ours must come later to win. */
+@import "@bernardoestrada/design-system/styles";
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: false;
+  logs: false;
+}
+/* Scan the design system's components for the classes they use. */
+@source "../../../node_modules/@bernardoestrada/design-system/dist";
+
+html, body, #root { min-height: 100%; }
+body { background: var(--color-base-200); }
+
+/* Thumbnails render the real page scaled down; keep them inert. */
+.thumb-frame {
+  width: 1280px;
+  height: 800px;
+  transform-origin: 0 0;
+  border: 0;
+  pointer-events: none;
+  background: white;
+}
+
+.cm-editor { height: 100%; font-size: 13px; }
+.cm-scroller { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }

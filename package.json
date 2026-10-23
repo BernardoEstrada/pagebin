@@ -1,0 +1,33 @@
+{
+  "name": "pagebin",
+  "private": true,
+  "type": "module",
+  "packageManager": "yarn@4.18.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "e2e"
+  ],
+  "scripts": {
+    "build": "yarn workspace @pagebin/shared build && yarn workspace @pagebin/web build && yarn workspace @pagebin/server build",
+    "dev": "yarn workspace @pagebin/shared build && yarn workspaces foreach -piv --include '@pagebin/{server,web}' run dev",
+    "start": "yarn workspace @pagebin/server start",
+    "lint": "eslint .",
+    "typecheck": "yarn workspace @pagebin/shared build && yarn workspaces foreach -Av --exclude pagebin run typecheck",
+    "test": "yarn workspace @pagebin/shared build && yarn workspaces foreach -Av --include '@pagebin/{shared,server,web}' run test",
+    "test:e2e": "yarn workspace @pagebin/e2e test",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.0.0",
+    "eslint-plugin-react-hooks": "latest",
+    "globals": "latest",
+    "prettier": "latest",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.0.0"
+  }
+}

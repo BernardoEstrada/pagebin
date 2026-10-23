@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  # @bernardoestrada/design-system comes from GitHub Packages. Either grant this repo read access in the
+  # package's settings (then GITHUB_TOKEN works) or add a PACKAGES_TOKEN secret with read:packages.
+  NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: pagebin
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d pagebin"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable
+      - name: Install
+        run: yarn install --immutable
+      - name: Lint
+        run: yarn lint
+      - name: Typecheck
+        run: yarn typecheck
+      - name: Unit tests (SQLite)
+        run: yarn test
+      - name: Server tests (Postgres)
+        run: yarn workspace @pagebin/server test
+        env:
+          TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/pagebin
+      - name: Build
+        run: yarn build
+      - name: Install Playwright browser
+        run: yarn workspace @pagebin/e2e playwright install --with-deps chromium
+      - name: E2E smoke tests (SQLite)
+        run: yarn test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: e2e/test-results
+          retention-days: 7

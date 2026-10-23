@@ -1,0 +1,55 @@
+# Pagebin — one app container. Postgres is optional:
+#   docker compose up -d                      → SQLite in ./data
+#   docker compose --profile postgres up -d   → also starts Postgres (set DATABASE_URL in .env, see .env.example)
+name: pagebin
+
+services:
+  app:
+    image: ghcr.io/${GHCR_OWNER:-bernardoestrada}/pagebin:${PAGEBIN_TAG:-latest}
+    build:
+      context: .
+      secrets: [npm_token]
+    restart: unless-stopped
+    ports:
+      - "${PAGEBIN_PORT:-3000}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Secrets can come from files instead of plain env vars (X__FILE or FILE__X).
+      SESSION_SECRET__FILE: /run/secrets/session_secret
+    secrets:
+      - session_secret
+    volumes:
+      - ./data:/data
+    # If you add a second hostname for PAGE_ISOLATION=origin, point it at this same container.
+
+  postgres:
+    image: postgres:17-alpine
+    profiles: [postgres]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pagebin
+      POSTGRES_USER: pagebin
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pagebin -d pagebin"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+secrets:
+  session_secret:
+    file: ./secrets/session_secret
+  postgres_password:
+    file: ./secrets/postgres_password
+  # Only used when building the image locally (docker compose build).
+  npm_token:
+    environment: NODE_AUTH_TOKEN
+
+volumes:
+  pgdata:

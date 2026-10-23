@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "pagebin": {
+      "type": "http",
+      "url": "${PAGEBIN_URL}/mcp",
+      "headers": {
+        "Authorization": "Bearer ${PAGEBIN_TOKEN}"
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "pagebin",
+  "version": "0.1.0",
+  "description": "Publish HTML pages to your self-hosted Pagebin and get shareable links. Adds the Pagebin MCP server, a /pagebin:share command and a skill for building good shareable pages.",
+  "author": { "name": "Bernardo Estrada" },
+  "keywords": ["html", "publishing", "mcp", "self-hosted"]
+}

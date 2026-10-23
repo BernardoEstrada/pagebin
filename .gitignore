@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.env
+data/
+*.tsbuildinfo
+.yarn/*
+!.yarn/releases
+.DS_Store
+test-results/
+playwright-report/
+apps/server/client/
+.playwright-mcp/
+secrets/
+.local/

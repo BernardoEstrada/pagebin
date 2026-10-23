@@ -1,0 +1,11 @@
+{
+  "name": "pagebin",
+  "owner": { "name": "Bernardo Estrada" },
+  "plugins": [
+    {
+      "name": "pagebin",
+      "source": "./plugin",
+      "description": "Publish HTML pages to a self-hosted Pagebin from Claude Code."
+    }
+  ]
+}
