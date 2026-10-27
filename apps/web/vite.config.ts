@@ -7,7 +7,7 @@ const backend = process.env.PAGEBIN_BACKEND ?? 'http://localhost:3000';
 // In dev, Vite serves the React app and forwards API, MCP, themes and page slugs to the NestJS server.
 // Anything whose first path segment is not a Vite internal or an SPA route is treated as a page.
 const spa = 'login|setup|change-password|new|manage|folders|tags|settings|admin|oauth|search';
-const pageSlug = `^/(?!(?:@|src/|node_modules/|_app/|${spa})(?:/|$))[a-z0-9][a-z0-9-]*(?:/.*)?$`;
+const pageSlug = `^/(?!(?:src|node_modules|${spa})(?:/|$))[a-z0-9][a-z0-9-]*(?:/.*)?$`;
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

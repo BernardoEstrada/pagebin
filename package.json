@@ -13,7 +13,7 @@
   ],
   "scripts": {
     "build": "yarn workspace @pagebin/shared build && yarn workspace @pagebin/web build && yarn workspace @pagebin/server build",
-    "dev": "yarn workspace @pagebin/shared build && yarn workspaces foreach -piv --include '@pagebin/{server,web}' run dev",
+    "dev": "yarn workspace @pagebin/shared build && yarn workspaces foreach -Apiv --include '@pagebin/{server,web}' run dev",
     "start": "yarn workspace @pagebin/server start",
     "lint": "eslint .",
     "typecheck": "yarn workspace @pagebin/shared build && yarn workspaces foreach -Av --exclude pagebin run typecheck",

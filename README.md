@@ -87,7 +87,7 @@ Requirements: Node 24, Corepack (`corepack enable`), and a GitHub token with `re
 ```bash
 export NODE_AUTH_TOKEN=$(gh auth token)     # needs: gh auth refresh -s read:packages
 yarn install
-cp .env.example .env    # set SESSION_SECRET, DATA_DIR=./data, PUBLIC_URL=http://localhost:5173, CLIENT_DIR=apps/web/dist
+cp .env.example .env    # set SESSION_SECRET, DATA_DIR=./data, PUBLIC_URL=http://localhost:5173, CLIENT_DIR=../web/dist (paths are relative to apps/server)
 yarn workspace @pagebin/web build:theme     # theme files the server reads
 yarn dev                                    # API on :3000, Vite on :5173 (proxies /api, /mcp and pages)
 ```
