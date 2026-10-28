@@ -151,8 +151,22 @@ export const updateFolderSchema = z.object({
 });
 export const createTagSchema = z.object({
   name: z.string().trim().min(1).max(50),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().optional(),
+  /** Hex color, e.g. "#3b82f6". */
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, 'Use a hex color like #3b82f6.')
+    .transform((v) => v.toLowerCase())
+    .nullable()
+    .optional(),
+  /** Lucide or Lucide Lab icon name in kebab-case, e.g. "rocket" or "apple-core". */
+  icon: z
+    .string()
+    .max(64)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use an icon name like "rocket".')
+    .nullable()
+    .optional(),
 });
+export type CreateTagInput = z.infer<typeof createTagSchema>;
 export const updateTagSchema = createTagSchema.partial();
 
 // ---------- grants ----------

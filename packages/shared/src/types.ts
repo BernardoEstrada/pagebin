@@ -29,7 +29,10 @@ export interface AdminUser extends Me {
 export interface TagSummary {
   id: string;
   name: string;
+  /** Hex color, or null for the default. */
   color: string | null;
+  /** Icon name for DynamicIcon (Lucide / Lucide Lab), or null for the default "#" icon. */
+  icon: string | null;
 }
 
 export interface PageSummary {

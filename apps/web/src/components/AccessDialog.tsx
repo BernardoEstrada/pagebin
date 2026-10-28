@@ -1,4 +1,5 @@
-import { Badge, Button, Folder, Hash, Mail, Modal, Trash2, useToast } from '@bernardoestrada/design-system';
+import { Badge, Button, Modal, useToast } from '@bernardoestrada/design-system';
+import { Folder, Hash, Mail, Trash2 } from '@bernardoestrada/design-system/icons';
 import type { GrantView, InheritedGrantView, ResourceType, Role, UserSummary } from '@pagebin/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useState } from 'react';

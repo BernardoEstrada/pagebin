@@ -1,4 +1,5 @@
-import { Alert, Button, Code, FileText, FolderUp, Tabs, Trash2, Upload, useToast } from '@bernardoestrada/design-system';
+import { Alert, Button, Tabs, useToast } from '@bernardoestrada/design-system';
+import { Code, FileText, FolderUp, Trash2, Upload } from '@bernardoestrada/design-system/icons';
 import type { UploadResult } from '@pagebin/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { type DragEvent, type FormEvent, useRef, useState } from 'react';

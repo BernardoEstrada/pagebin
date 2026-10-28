@@ -1,25 +1,18 @@
+import { Alert, Badge, Button, Loading, Modal, Select, Tabs, useToast } from '@bernardoestrada/design-system';
 import {
-  Alert,
-  Badge,
-  Button,
   Copy,
   Download,
   ExternalLink,
   Hash,
-  Loading,
-  Modal,
-  Select,
   Star,
-  Tabs,
   Trash2,
   Upload,
   Users,
-  useToast,
-} from '@bernardoestrada/design-system';
+} from '@bernardoestrada/design-system/icons';
 import type { PageDetail, UploadResult, VersionFile } from '@pagebin/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { AccessDialog } from '../components/AccessDialog';
 import { CodeEditor, languageFor, SplitEditor } from '../components/CodeEditor';
 import { ConfirmModal } from '../components/ConfirmModal';
@@ -31,6 +24,7 @@ import { formatBytes, framePageUrl, timeAgo } from '../lib/format';
 import { fetchFile, keys, useFolders, useMe, useMeta, usePage, usePageAccess, useRefreshLists, useTags, useVersionFiles } from '../lib/queries';
 import { NotFoundPage } from './NotFoundPage';
 import { type PickedFile, UploadArea } from './NewPage';
+import { TagBadge } from '../components/TagIcon';
 
 export function ManagePage() {
   const { slug = '', tab = 'preview' } = useParams();
@@ -83,9 +77,7 @@ function Header({ page }: { page: PageDetail }) {
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           <code className="truncate rounded bg-base-200 px-2 py-0.5">{page.url}</code>
           {page.tags.map((t) => (
-            <Link key={t.id} to={`/tags/${t.id}`} className="badge badge-sm badge-outline">
-              #{t.name}
-            </Link>
+            <TagBadge key={t.id} tag={t} />
           ))}
         </div>
       </div>

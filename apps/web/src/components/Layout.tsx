@@ -1,4 +1,14 @@
-import { Button, Dropdown, LogOut, Menu, Palette, Plus, Search, Settings, Shield, UserRound } from '@bernardoestrada/design-system';
+import { Button, Dropdown } from '@bernardoestrada/design-system';
+import {
+  LogOut,
+  Menu,
+  Palette,
+  Plus,
+  Search,
+  Settings,
+  Shield,
+  UserRound,
+} from '@bernardoestrada/design-system/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router';

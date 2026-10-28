@@ -1,4 +1,15 @@
-import { Alert, Badge, Button, Copy, Dropdown, Input, Modal, Select, Tabs, useToast } from '@bernardoestrada/design-system';
+import {
+  Alert,
+  Badge,
+  Button,
+  Dropdown,
+  Input,
+  Modal,
+  Select,
+  Tabs,
+  useToast,
+} from '@bernardoestrada/design-system';
+import { Copy } from '@bernardoestrada/design-system/icons';
 import type { AdminUser, TempPasswordResult, UserRole } from '@pagebin/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';

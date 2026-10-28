@@ -1,4 +1,5 @@
-import { Alert, Button, Input, KeyRound } from '@bernardoestrada/design-system';
+import { Alert, Button, Input } from '@bernardoestrada/design-system';
+import { KeyRound } from '@bernardoestrada/design-system/icons';
 import type { Me } from '@pagebin/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type ReactNode, useState } from 'react';

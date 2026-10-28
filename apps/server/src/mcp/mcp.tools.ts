@@ -317,7 +317,7 @@ export class McpTools {
     for (const name of names) {
       const hit = existing.find((tg) => tg.name.toLowerCase() === name.toLowerCase());
       if (hit) ids.push(hit.id);
-      else ids.push((await this.tags.create(auth, name, null)).id);
+      else ids.push((await this.tags.create(auth, { name })).id);
     }
     this.permissions.invalidate(auth);
     return ids;

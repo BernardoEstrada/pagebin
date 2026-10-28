@@ -78,6 +78,7 @@ export const tags = pgTable('tags', {
   name: text('name').notNull(),
   nameLower: text('name_lower').notNull().unique(),
   color: text('color'),
+  icon: text('icon'),
   createdBy: text('created_by').references(() => users.id, { onDelete: 'set null' }),
   createdAt: ts('created_at').notNull(),
 });

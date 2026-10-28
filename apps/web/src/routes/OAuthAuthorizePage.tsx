@@ -1,4 +1,5 @@
-import { Alert, Button, Loading, ShieldCheck } from '@bernardoestrada/design-system';
+import { Alert, Button, Loading } from '@bernardoestrada/design-system';
+import { ShieldCheck } from '@bernardoestrada/design-system/icons';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Navigate, useLocation, useSearchParams } from 'react-router';

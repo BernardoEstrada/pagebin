@@ -3,6 +3,7 @@ import {
   createFolderSchema,
   createGrantSchema,
   createTagSchema,
+  type CreateTagInput,
   RESOURCE_TYPES,
   type ResourceType,
   type Role,
@@ -69,14 +70,14 @@ export class TagsController {
 
   @Post()
   @RequireScope('pages:write')
-  create(@Auth() auth: AuthContext, @Body(new ZodPipe(createTagSchema)) body: { name: string; color?: string | null }) {
-    return this.tags.create(auth, body.name, body.color ?? null);
+  create(@Auth() auth: AuthContext, @Body(new ZodPipe(createTagSchema)) body: CreateTagInput) {
+    return this.tags.create(auth, body);
   }
 
   @Patch(':id')
   @HttpCode(204)
   @RequireScope('pages:write')
-  update(@Auth() auth: AuthContext, @Param('id') id: string, @Body(new ZodPipe(updateTagSchema)) body: { name?: string; color?: string | null }) {
+  update(@Auth() auth: AuthContext, @Param('id') id: string, @Body(new ZodPipe(updateTagSchema)) body: Partial<CreateTagInput>) {
     return this.tags.update(auth, id, body);
   }
 

@@ -1,4 +1,15 @@
-import { Alert, Badge, Button, Checkbox, Copy, Input, Modal, Select, Tabs, Trash2, useToast } from '@bernardoestrada/design-system';
+import {
+  Alert,
+  Badge,
+  Button,
+  Checkbox,
+  Input,
+  Modal,
+  Select,
+  Tabs,
+  useToast,
+} from '@bernardoestrada/design-system';
+import { Copy, Trash2 } from '@bernardoestrada/design-system/icons';
 import type { CreatedToken, Me, TokenScope } from '@pagebin/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useState } from 'react';

@@ -1,4 +1,14 @@
-import { Alert, Button, ChevronRight, Folder, FolderPlus, Hash, Loading, Pencil, Plus, Select, Trash2, Users } from '@bernardoestrada/design-system';
+import { Alert, Button, Loading, Select } from '@bernardoestrada/design-system';
+import {
+  ChevronRight,
+  Folder,
+  FolderPlus,
+  Hash,
+  Pencil,
+  Plus,
+  Trash2,
+  Users,
+} from '@bernardoestrada/design-system/icons';
 import type { FeedScope, FeedSort, FolderNode, TagNode } from '@pagebin/shared';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -8,6 +18,7 @@ import { FolderDialog, TagDialog } from '../components/OrganizeDialogs';
 import { PageCard } from '../components/PageCard';
 import { api, errorText } from '../lib/api';
 import { useFeed, useFolders, useMe, useRefreshLists, useTags } from '../lib/queries';
+import { TagIcon } from '../components/TagIcon';
 
 const scopeTitles: Record<FeedScope, string> = { all: 'All pages', mine: 'My pages', shared: 'Shared with me', pinned: 'Pinned' };
 
@@ -34,7 +45,7 @@ export function FeedPage() {
       return next;
     });
 
-  const title = folder ? folder.name : tag ? `#${tag.name}` : signedIn ? scopeTitles[scope] : 'Public pages';
+  const title = folder ? folder.name : tag ? tag.name : signedIn ? scopeTitles[scope] : 'Public pages';
 
   return (
     <div className="flex flex-col gap-5">
@@ -43,6 +54,7 @@ export function FeedPage() {
           {folder && <Breadcrumbs folder={folder} all={folders.data ?? []} />}
           <h1 className="flex items-center gap-2 truncate text-2xl font-bold">
             {folder && <Folder className="size-6 opacity-60" />}
+            {tag && <TagIcon tag={tag} className="size-6" />}
             {title}
           </h1>
           {q && (

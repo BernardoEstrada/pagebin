@@ -27,6 +27,7 @@ export class TagsService {
         id: tag.id,
         name: tag.name,
         color: tag.color,
+        icon: tag.icon,
         role: visible === 'all' ? ('owner' as const) : (visible.get(tag.id) ?? null),
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
@@ -39,7 +40,10 @@ export class TagsService {
     return tag;
   }
 
-  async create(auth: AuthContext, name: string, color: string | null): Promise<TagNode> {
+  async create(auth: AuthContext, input: { name: string; color?: string | null; icon?: string | null }): Promise<TagNode> {
+    const { name } = input;
+    const color = input.color ?? null;
+    const icon = input.icon ?? null;
     const { db, t } = this.database;
     const nameLower = name.toLowerCase();
     const [existing] = await db.select().from(t.tags).where(eq(t.tags.nameLower, nameLower)).limit(1);
@@ -47,7 +51,7 @@ export class TagsService {
     const id = newId();
     const now = new Date();
     await db.transaction(async (tx) => {
-      await tx.insert(t.tags).values({ id, name, nameLower, color, createdBy: auth.user.id, createdAt: now });
+      await tx.insert(t.tags).values({ id, name, nameLower, color, icon, createdBy: auth.user.id, createdAt: now });
       await tx.insert(t.grants).values({
         id: newId(),
         resourceType: 'tag',
@@ -59,15 +63,15 @@ export class TagsService {
       });
     });
     this.permissions.invalidate(auth);
-    return { id, name, color, role: 'owner' };
+    return { id, name, color, icon, role: 'owner' };
   }
 
-  async update(auth: AuthContext, id: string, input: { name?: string; color?: string | null }): Promise<void> {
+  async update(auth: AuthContext, id: string, input: { name?: string; color?: string | null; icon?: string | null }): Promise<void> {
     const ctx = await this.permissions.context(auth);
     await this.get(id);
     this.permissions.requireTagOwner(ctx, id);
     const { db, t } = this.database;
-    const patch: { name?: string; nameLower?: string; color?: string | null } = {};
+    const patch: { name?: string; nameLower?: string; color?: string | null; icon?: string | null } = {};
     if (input.name) {
       const [clash] = await db.select().from(t.tags).where(eq(t.tags.nameLower, input.name.toLowerCase())).limit(1);
       if (clash && clash.id !== id) throw new ConflictException(`A tag named "${clash.name}" already exists.`);
@@ -75,6 +79,7 @@ export class TagsService {
       patch.nameLower = input.name.toLowerCase();
     }
     if (input.color !== undefined) patch.color = input.color;
+    if (input.icon !== undefined) patch.icon = input.icon;
     if (Object.keys(patch).length) await db.update(t.tags).set(patch).where(eq(t.tags.id, id));
   }
 

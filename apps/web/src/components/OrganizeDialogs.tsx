@@ -1,8 +1,10 @@
-import { Button, Input, Modal, Select, useToast } from '@bernardoestrada/design-system';
+import { Button, ColorPicker, Input, Modal, Select, useToast } from '@bernardoestrada/design-system';
+import { IconPicker } from '@bernardoestrada/design-system/icon-picker';
 import type { FolderNode, TagNode } from '@pagebin/shared';
 import { type FormEvent, useEffect, useMemo, useState } from 'react';
 import { api, errorText } from '../lib/api';
 import { useFolders, useRefreshLists } from '../lib/queries';
+import { TagBadge } from './TagIcon';
 
 /** Creates a folder (folder undefined) or renames/moves one. */
 export function FolderDialog({
@@ -112,13 +114,12 @@ export function folderOptions(list: FolderNode[], all: FolderNode[] = list): Arr
   return list.map((f) => ({ value: f.id, label: pathOf(f) })).sort((a, b) => a.label.localeCompare(b.label));
 }
 
-const TAG_COLORS = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#8b5cf6', '#64748b'];
-
 export function TagDialog({ open, onClose, tag }: { open: boolean; onClose: () => void; tag?: TagNode }) {
   const refresh = useRefreshLists();
   const { toast } = useToast();
   const [name, setName] = useState('');
   const [color, setColor] = useState<string | null>(null);
+  const [icon, setIcon] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -126,6 +127,7 @@ export function TagDialog({ open, onClose, tag }: { open: boolean; onClose: () =
     if (!open) return;
     setName(tag?.name ?? '');
     setColor(tag?.color ?? null);
+    setIcon(tag?.icon ?? null);
     setError(null);
   }, [open, tag]);
 
@@ -134,8 +136,9 @@ export function TagDialog({ open, onClose, tag }: { open: boolean; onClose: () =
     setBusy(true);
     setError(null);
     try {
-      if (tag) await api(`/tags/${tag.id}`, { method: 'PATCH', body: { name, color } });
-      else await api('/tags', { body: { name, color } });
+      const body = { name, color, icon };
+      if (tag) await api(`/tags/${tag.id}`, { method: 'PATCH', body });
+      else await api('/tags', { body });
       await refresh();
       toast({ variant: 'success', message: tag ? 'Tag updated.' : `Tag "${name}" created.` });
       onClose();
@@ -150,25 +153,12 @@ export function TagDialog({ open, onClose, tag }: { open: boolean; onClose: () =
     <Modal open={open} onClose={onClose} title={tag ? 'Edit tag' : 'New tag'}>
       <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-3">
         <Input label="Name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={50} autoFocus className="w-full" />
-        <fieldset className="fieldset">
-          <legend className="fieldset-legend">Color</legend>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className={`btn btn-xs ${color === null ? 'btn-active' : ''}`} onClick={() => setColor(null)}>
-              None
-            </button>
-            {TAG_COLORS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                aria-label={c}
-                aria-pressed={color === c}
-                onClick={() => setColor(c)}
-                className={`size-6 rounded-full border-2 ${color === c ? 'border-base-content' : 'border-transparent'}`}
-                style={{ background: c }}
-              />
-            ))}
-          </div>
-        </fieldset>
+        <IconPicker label="Icon" placeholder="Default (#)" value={icon} onChange={setIcon} color={color} colorPicker={false} />
+        <ColorPicker label="Color" value={color} onChange={setColor} allowNone />
+        <div className="flex items-center gap-2 text-sm">
+          <span className="opacity-60">Preview</span>
+          <TagBadge tag={{ id: tag?.id ?? 'new', name: name.trim() || 'tag', color, icon }} size="md" as="span" />
+        </div>
         {error && <p className="text-sm text-error">{error}</p>}
         <div className="modal-action">
           <Button type="button" variant="ghost" onClick={onClose}>

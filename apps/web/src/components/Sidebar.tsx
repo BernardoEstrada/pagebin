@@ -1,9 +1,19 @@
-import { ChevronRight, Folder, FolderOpen, Hash, Layers, Pin, Plus, Share2, UserRound } from '@bernardoestrada/design-system';
+import {
+  ChevronRight,
+  Folder,
+  FolderOpen,
+  Layers,
+  Pin,
+  Plus,
+  Share2,
+  UserRound,
+} from '@bernardoestrada/design-system/icons';
 import type { FolderNode, TagNode } from '@pagebin/shared';
 import { useMemo, useState } from 'react';
 import { Link, NavLink, useLocation, useParams, useSearchParams } from 'react-router';
 import { useFolders, useMe, useMeta, useTags } from '../lib/queries';
 import { FolderDialog, TagDialog } from './OrganizeDialogs';
+import { TagIcon } from './TagIcon';
 
 export function Sidebar() {
   const meta = useMeta();
@@ -141,7 +151,7 @@ function TagSection({ canCreate }: { canCreate: boolean }) {
           {list.map((t) => (
             <li key={t.id}>
               <NavLink to={`/tags/${t.id}`} className={({ isActive }) => (isActive ? 'menu-active' : undefined)}>
-                <Hash className="size-4" style={t.color ? { color: t.color } : undefined} />
+                <TagIcon tag={t} />
                 <span className="truncate">{t.name}</span>
               </NavLink>
             </li>

@@ -197,7 +197,7 @@ export class PagesService {
 
     const [tagRows, ownerRows, versionRows, pinRows] = await Promise.all([
       db
-        .select({ pageId: t.pageTags.pageId, id: t.tags.id, name: t.tags.name, color: t.tags.color })
+        .select({ pageId: t.pageTags.pageId, id: t.tags.id, name: t.tags.name, color: t.tags.color, icon: t.tags.icon })
         .from(t.pageTags)
         .innerJoin(t.tags, eq(t.tags.id, t.pageTags.tagId))
         .where(inArray(t.pageTags.pageId, ids)),
@@ -221,7 +221,7 @@ export class PagesService {
 
     return rows.map((p) => {
       const tags: TagSummary[] = (tagsBy.get(p.id) ?? [])
-        .map(({ id, name, color }) => ({ id, name, color }))
+        .map(({ id, name, color, icon }) => ({ id, name, color, icon }))
         .sort((a, b) => a.name.localeCompare(b.name));
       const owners: UserSummary[] = (ownersBy.get(p.id) ?? []).map(({ id, username, displayName }) => ({ id, username, displayName }));
       return {

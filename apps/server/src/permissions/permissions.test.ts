@@ -92,7 +92,7 @@ describe('permissions', () => {
     const o = await env.user('vo');
     const v = await env.user('vv');
     const folder = await env.folders.create(env.fresh(o), 'Shared folder', null);
-    const tag = await env.tags.create(env.fresh(o), 'docs', null);
+    const tag = await env.tags.create(env.fresh(o), { name: 'docs' });
     const abc = await env.page(o, 'v-abc', { folderId: folder.id, tagIds: [tag.id] });
     await env.page(o, 'v-qwe', { folderId: folder.id, tagIds: [tag.id] });
 
@@ -115,7 +115,7 @@ describe('permissions', () => {
   it('tag grants give access to every page with the tag; removing the grant takes it away (unless granted directly)', async () => {
     const o = await env.user('to');
     const v = await env.user('tv');
-    const tag = await env.tags.create(env.fresh(o), 'handbook', null);
+    const tag = await env.tags.create(env.fresh(o), { name: 'handbook' });
     await env.page(o, 't-one', { tagIds: [tag.id] });
     const two = await env.page(o, 't-two', { tagIds: [tag.id] });
 
@@ -135,7 +135,7 @@ describe('permissions', () => {
     const o = await env.user('mo');
     const other = await env.user('mother');
     const theirFolder = await env.folders.create(env.fresh(other), 'Theirs', null);
-    const theirTag = await env.tags.create(env.fresh(other), 'their-tag', null);
+    const theirTag = await env.tags.create(env.fresh(other), { name: 'their-tag' });
     const page = await env.page(o, 'm-page');
     const ctx = await env.permissions.context(env.fresh(o));
     await expect(env.pages.setFolder(ctx, page, theirFolder.id)).rejects.toThrow(/owner/i);

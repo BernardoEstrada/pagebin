@@ -187,15 +187,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bernardoestrada/design-system@npm:0.2.0":
-  version: 0.2.0
-  resolution: "@bernardoestrada/design-system@npm:0.2.0::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40bernardoestrada%2Fdesign-system%2F0.2.0%2Fea90ab7fe96a1eb47d0057895d47afc4b0458216"
+"@bernardoestrada/design-system@npm:0.6.1":
+  version: 0.6.1
+  resolution: "@bernardoestrada/design-system@npm:0.6.1::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40bernardoestrada%2Fdesign-system%2F0.6.1%2F40835acf7c0016c2ec0beb4f062f13c6271bb6c8"
   dependencies:
-    lucide-react: "npm:^1.17.0"
+    "@lucide/lab": "npm:^0.7.0"
+    lucide-react: "npm:^1.62.0"
+    react-icons: "npm:^5.7.0"
   peerDependencies:
     react: ">=18"
     react-dom: ">=18"
-  checksum: 10c0/caea986b0da9a43f42c6bac4d8dc3403f6c6ad7323ef1299b6099264dc0ab5f7cb75188cb917a72e62be32c21dcbbaf313dcd8e3489a72e91cddfafc0f96e5b0
+  checksum: 10c0/45cc95057af208e9b61b64017865c861e8c57feca6db770e113152706d4507cffafc39b5cee0802221648e0f0a49853112374878ef6d304136c82de5965f42f5
   languageName: node
   linkType: hard
 
@@ -1333,6 +1335,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@lucide/lab@npm:^0.7.0":
+  version: 0.7.0
+  resolution: "@lucide/lab@npm:0.7.0"
+  checksum: 10c0/b1683d3fcbdb070fefeec8a477262d896f83b43935cf87c603d04d1d4d7866979f1157f762164e0bcd7edae6fb59814a1be6a1e1fc308bb8e4e80e5eda37b8e6
+  languageName: node
+  linkType: hard
+
 "@lukeed/csprng@npm:^1.0.0":
   version: 1.1.0
   resolution: "@lukeed/csprng@npm:1.1.0"
@@ -1734,7 +1743,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@pagebin/web@workspace:apps/web"
   dependencies:
-    "@bernardoestrada/design-system": "npm:0.2.0"
+    "@bernardoestrada/design-system": "npm:0.6.1"
     "@codemirror/lang-css": "npm:^6.0.0"
     "@codemirror/lang-html": "npm:^6.0.0"
     "@codemirror/lang-javascript": "npm:^6.0.0"
@@ -5062,16 +5071,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lucide-react@npm:^1.17.0":
-  version: 1.61.0
-  resolution: "lucide-react@npm:1.61.0"
+"lucide-react@npm:^1.62.0":
+  version: 1.62.0
+  resolution: "lucide-react@npm:1.62.0"
   peerDependencies:
     "@types/react": "*"
     react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/85576d32aef43d5dccf5a1fac06b67c2ccbb70eb33b996123f49aab108111fffa6bdd517c7d406db67a14432c45924279c2ec7212a166864d3355ce68b361494
+  checksum: 10c0/58334df044a9f837ba2ddc77e7a3c34545fd7ca28d853882df94ba52de54821ed16f34f7ced373089a2972725beadb8b82ebb9b9d1dcbcd468f87d05949ee46d
   languageName: node
   linkType: hard
 
@@ -5776,6 +5785,15 @@ __metadata:
   peerDependencies:
     react: ^19.3.1
   checksum: 10c0/382700916313b2ebc46acee80642f300bb8601eac6a9e7fefade5b8b30e66b05bf3aaa56a3c964589fcd578d27b486e847470c2697d879264e766661ff49fac7
+  languageName: node
+  linkType: hard
+
+"react-icons@npm:^5.7.0":
+  version: 5.7.0
+  resolution: "react-icons@npm:5.7.0"
+  peerDependencies:
+    react: "*"
+  checksum: 10c0/cc5ae92e61ef9d8fc83cb3f3ac2710deab9174c5831bdaf2a94b099acfc91074a60d4b3adfd3165dcb9b21799ca6c760b3f4f6596d75198c1ed2ea44240818c8
   languageName: node
   linkType: hard
 

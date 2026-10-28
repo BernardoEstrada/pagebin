@@ -1,4 +1,5 @@
-import { Appearance, Modal, Monitor, Moon, Sun } from '@bernardoestrada/design-system';
+import { Appearance, Modal } from '@bernardoestrada/design-system';
+import { Monitor, Moon, Sun } from '@bernardoestrada/design-system/icons';
 import { useThemes } from '../lib/queries';
 import { useTheme } from '../lib/theme';
 

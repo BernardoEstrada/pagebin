@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { visibilityHelp, visibilityLabel } from '../lib/format';
 import { useFolders, useMeta, useTags, useThemes } from '../lib/queries';
 import { folderOptions } from './OrganizeDialogs';
+import { TagIcon } from './TagIcon';
 
 export interface PageFormValues {
   slug: string;
@@ -174,10 +175,11 @@ export function PageFields({
                       key={t.id}
                       type="button"
                       aria-pressed={on}
-                      className={`badge cursor-pointer ${on ? 'badge-primary' : 'badge-outline'}`}
+                      className={`badge cursor-pointer gap-1 ${on ? 'badge-primary' : 'badge-outline'}`}
                       onClick={() => onChange({ tagIds: on ? values.tagIds.filter((x) => x !== t.id) : [...values.tagIds, t.id] })}
                     >
-                      #{t.name}
+                      <TagIcon tag={on ? { icon: t.icon, color: null } : t} className="size-3" />
+                      {t.name}
                     </button>
                   );
                 })}

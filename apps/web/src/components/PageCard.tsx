@@ -1,7 +1,6 @@
+import { Badge, Dropdown, useToast } from '@bernardoestrada/design-system';
 import {
-  Badge,
   Copy,
-  Dropdown,
   ExternalLink,
   Globe,
   Link2,
@@ -10,8 +9,7 @@ import {
   Pin,
   PinOff,
   Settings2,
-  useToast,
-} from '@bernardoestrada/design-system';
+} from '@bernardoestrada/design-system/icons';
 import type { PageSummary, Visibility } from '@pagebin/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -19,6 +17,7 @@ import { errorText } from '../lib/api';
 import { framePageUrl, timeAgo, visibilityLabel } from '../lib/format';
 import { useMe, useMeta, usePin } from '../lib/queries';
 import { Avatar } from './Layout';
+import { TagBadge } from './TagIcon';
 
 const visibilityIcon: Record<Visibility, typeof Globe> = { public: Globe, unlisted: Link2, private: Lock, password: KeyRound };
 
@@ -133,9 +132,7 @@ export function PageCard({ page }: { page: PageSummary }) {
         <div className="flex flex-wrap items-center gap-1.5">
           <VisibilityBadge visibility={page.visibility} />
           {page.tags.map((t) => (
-            <Link key={t.id} to={`/tags/${t.id}`} className="badge badge-sm badge-outline gap-1" style={t.color ? { borderColor: t.color, color: t.color } : undefined}>
-              #{t.name}
-            </Link>
+            <TagBadge key={t.id} tag={t} />
           ))}
         </div>
         <div className="mt-1 flex items-center justify-between text-xs opacity-60">
