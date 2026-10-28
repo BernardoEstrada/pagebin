@@ -150,12 +150,22 @@ yarn dev                                    # API on :3000, Vite on :5173 (proxi
 | `yarn workspace @pagebin/server db:generate`                          | New migrations for both databases after changing `src/db/schema.*.ts`                |
 | `docker build --secret id=npm_token,env=NODE_AUTH_TOKEN -t pagebin .` | Build the image                                                                      |
 
+### Releasing
+
+Images are built only from version tags. Pushes to `main` just run CI.
+
+```bash
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+That publishes `ghcr.io/bernardoestrada/pagebin` as `0.2.0`, `0.2`, `sha-<commit>` and `latest`. Pre-release tags such as `v0.2.0-rc.1` don't move `latest`. To pin a version, use `image: ghcr.io/bernardoestrada/pagebin:0.2` in your compose file instead of `latest`.
+
 ### Project layout
 
 ```
 .
 ├── .claude-plugin/marketplace.json   # makes this repo a Claude plugin marketplace
-├── .github/workflows/                # ci.yml (lint, types, tests on SQLite+Postgres, e2e) · release.yml (GHCR)
+├── .github/workflows/                # ci.yml (lint, types, tests on SQLite+Postgres, e2e) · release.yml (GHCR, on `v*` tags)
 ├── apps/
 │   ├── server/                       # NestJS (ESM)
 │   │   ├── src/

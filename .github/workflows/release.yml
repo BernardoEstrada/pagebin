@@ -1,8 +1,9 @@
 name: Release image
 
+# Images are built only from version tags: `git tag v1.2.3 && git push origin v1.2.3`.
+# Pushes to main just run CI.
 on:
   push:
-    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 
@@ -27,8 +28,10 @@ jobs:
         with:
           # The package inherits the repository's visibility, so a private repo gives a private image.
           images: ghcr.io/${{ github.repository_owner }}/pagebin
+          # latest follows the newest stable tag; pre-releases (v1.2.0-rc.1) and manual runs don't move it.
+          flavor: latest=false
           tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=latest,enable=${{ github.ref_type == 'tag' && !contains(github.ref_name, '-') }}
             type=sha,prefix=sha-,format=short
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}

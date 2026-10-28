@@ -520,7 +520,7 @@ The GitHub Packages token (needed once the design system is installed) is passed
 
 ### 14.3 GitHub Actions
 - **ci.yml** (PRs + main): install → lint → typecheck → unit tests (SQLite, plus a Postgres service container) → build → Playwright smoke tests.
-- **release.yml** (push to main + `v*` tags): buildx `linux/amd64,linux/arm64`, push to `ghcr.io/<your-user>/pagebin` with tags `latest` (main), `sha-<short>`, and `X.Y.Z` / `X.Y` (tags). The package is private when linked to a private repo.
+- **release.yml** (`v*` tags only; pushes to main just run CI): buildx `linux/amd64,linux/arm64`, push to `ghcr.io/<your-user>/pagebin` with tags `X.Y.Z`, `X.Y`, `sha-<short>`, and `latest` (newest stable tag, not pre-releases). The package is private when linked to a private repo.
 
 ### 14.4 Tests
 - **Unit (Vitest):** permission matrix (both dialects), config loader (`__FILE` / `FILE__`), slug rules, upload validation (zip-slip, size, blocked names), version hashing, asset keys, HTML injection.
