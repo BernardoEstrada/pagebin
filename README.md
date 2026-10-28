@@ -15,43 +15,83 @@ The full product spec is in [`docs/SPEC.md`](docs/SPEC.md).
 
 ## Quick start (Docker)
 
-```bash
-mkdir -p secrets data
-openssl rand -base64 48 > secrets/session_secret
-openssl rand -base64 24 > secrets/postgres_password   # only needed for the postgres profile
-cp .env.example .env                                  # set PUBLIC_URL at least
+Pick a ready-made compose file from [`deploy/`](deploy/). Each one is self-contained and lists the important settings with comments:
 
-docker compose up -d                       # SQLite in ./data
-# or
-docker compose --profile postgres up -d    # also starts Postgres; set DATABASE_URL in .env
+| Setup                                         | File                                                         |
+| --------------------------------------------- | ------------------------------------------------------------ |
+| SQLite, exposed on a port (simplest)          | [`deploy/sqlite/compose.yml`](deploy/sqlite/compose.yml)     |
+| Bundled Postgres                              | [`deploy/postgres/compose.yml`](deploy/postgres/compose.yml) |
+| SQLite behind an existing Traefik, with HTTPS | [`deploy/traefik/compose.yml`](deploy/traefik/compose.yml)   |
+
+```bash
+mkdir pagebin && cd pagebin
+curl -fsSLo compose.yml https://raw.githubusercontent.com/BernardoEstrada/pagebin/main/deploy/sqlite/compose.yml
+# (private repo: copy the file over instead)
+
+mkdir -p data secrets
+sudo chown 1000:1000 data                          # see "Data folder permissions" below
+openssl rand -base64 48 > secrets/session_secret
+# Postgres setup only:
+# echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
+
+# edit PUBLIC_URL (and the Traefik labels, if you use that file), then:
+docker compose up -d
 ```
 
+The image is private while the repo is private. Sign in first with a GitHub token that has `read:packages`: `docker login ghcr.io -u <github-user>`.
+
 Open `PUBLIC_URL`. The first visit asks you to create the admin account (or set `ADMIN_USERNAME` / `ADMIN_PASSWORD`). After that, admins create accounts from **Admin → Users**. Each new user gets a temporary password to share, and chooses their own on first sign-in.
+
+The [`docker-compose.yml`](docker-compose.yml) at the repo root is for working on Pagebin itself. It can build the image locally and reads `.env` (see [`.env.example`](.env.example)).
+
+### Data folder permissions
+
+The app runs as the unprivileged `node` user (uid/gid **1000**) and needs to write to `/data`. If you bind-mount a host folder and Docker creates it for you, the folder is owned by root and startup fails with:
+
+```
+ConnectionFailed("Unable to open connection to local database /data/pagebin.db: 14")
+```
+
+(SQLite error 14 means "can't open".) Fix it by giving the folder to uid 1000, then restart:
+
+```bash
+sudo mkdir -p ./data && sudo chown -R 1000:1000 ./data
+docker compose up -d
+```
+
+Two alternatives:
+
+- **Run as your own user:** add `user: "1000:1000"` (your `id -u`:`id -g`) to the service and make sure that user owns the folder.
+- **Use a named volume instead of a bind mount** (`pagebin-data:/data`). Docker copies the image's ownership into a new named volume, so no `chown` is needed.
+
+### Behind a reverse proxy
+
+Set `TRUST_PROXY` when Traefik, Caddy, nginx or similar sits in front of Pagebin. Use `true` when only the proxy can reach the container; otherwise use the proxy's address or network CIDR (for example `172.18.0.0/16`). Without it, Pagebin sees every request as coming from the proxy's IP. The login rate limiter then treats all users as one client, so a few failed logins lock everyone out. Keep `COOKIE_SECURE=auto`: cookies get the `Secure` flag when `PUBLIC_URL` starts with `https://`.
 
 ### Configuration
 
 All settings are environment variables, listed with comments in [`.env.example`](.env.example). Any variable `X` can also be read from a file with `X__FILE=/path` or `FILE__X=/path` (Docker secrets). Setting two forms of the same variable is an error.
 
-| Most important | |
-|---|---|
-| `PUBLIC_URL` | How people reach the app. Used for links, cookies and OAuth. |
-| `SESSION_SECRET` | Required, ≥ 32 characters. |
-| `DATABASE_URL` | Postgres URL. Leave unset for SQLite in `DATA_DIR`. |
-| `PAGE_ISOLATION` / `PAGES_URL` | See below. |
-| `TRUST_PROXY` | Set when running behind a reverse proxy (`true`, hop count or CIDRs). |
-| `OIDC_*` | Optional single sign-on. Redirect URI: `${PUBLIC_URL}/api/auth/oidc/callback`. |
-| `SERVICE_NAME`, `SHARED_VIA_BANNER`, `DEFAULT_THEME` | Branding. |
-| `MAX_PAGE_SIZE_MB` (10), `MAX_FILES_PER_PAGE` (500) | Upload limits. |
+| Most important                                       |                                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `PUBLIC_URL`                                         | How people reach the app. Used for links, cookies and OAuth.                   |
+| `SESSION_SECRET`                                     | Required, ≥ 32 characters.                                                     |
+| `DATABASE_URL`                                       | Postgres URL. Leave unset for SQLite in `DATA_DIR`.                            |
+| `PAGE_ISOLATION` / `PAGES_URL`                       | See below.                                                                     |
+| `TRUST_PROXY`                                        | Set when running behind a reverse proxy (`true`, hop count or CIDRs).          |
+| `OIDC_*`                                             | Optional single sign-on. Redirect URI: `${PUBLIC_URL}/api/auth/oidc/callback`. |
+| `SERVICE_NAME`, `SHARED_VIA_BANNER`, `DEFAULT_THEME` | Branding.                                                                      |
+| `MAX_PAGE_SIZE_MB` (10), `MAX_FILES_PER_PAGE` (500)  | Upload limits.                                                                 |
 
 ### How pages are isolated
 
 Uploaded pages run their own JavaScript. Pagebin makes sure that code can't act as the viewer.
 
 - **`PAGE_ISOLATION=sandbox` (default).** Pages are served from the app's host with a `Content-Security-Policy: sandbox` header, so the browser gives them an anonymous origin with no access to your session. Private and password pages load their own files through a short-lived signed key (added automatically with a `<base>` tag). Pages can't read each other.
-  *Limitation:* `localStorage`, `sessionStorage`, IndexedDB and cookies throw inside pages.
+  _Limitation:_ `localStorage`, `sessionStorage`, IndexedDB and cookies throw inside pages.
 - **`PAGE_ISOLATION=origin` + `PAGES_URL`.** Pages are served from a second hostname that points at the same container, so storage APIs work. Trade-off: all pages share that origin, so a malicious page could read other pages a viewer has open there. Use it for trusted teams.
 
-The app works with or without a reverse proxy. Over plain HTTP, cookies simply aren't marked `Secure`.
+The app works with or without a reverse proxy (see [Behind a reverse proxy](#behind-a-reverse-proxy)). Over plain HTTP, cookies simply aren't marked `Secure`.
 
 ---
 
@@ -62,21 +102,30 @@ The MCP endpoint is `PUBLIC_URL/mcp` (streamable HTTP). It offers these tools: `
 **Install the plugin** (adds the MCP server, a `/pagebin:share` command and a page-building skill):
 
 ```bash
-# 1. Create a token in Pagebin: Settings → API tokens (scopes pages:read + pages:write)
+# 1. Point the plugin at your server
 export PAGEBIN_URL=https://share.example.internal
-export PAGEBIN_TOKEN=pb_...
 
 # 2. In Claude Code
 /plugin marketplace add <owner>/<repo>      # or a local path to this repo
 /plugin install pagebin@pagebin
 ```
 
-**OAuth instead of a token:** Pagebin is also an OAuth 2.1 server (PKCE, dynamic client registration, the standard discovery documents). Remove the `headers` block from `plugin/.mcp.json` and Claude Code runs the sign-in flow. Caveats:
+**Signing in.** The plugin picks the auth method for you:
 
-- Some MCP clients refuse OAuth over plain `http://` unless the host is `localhost`.
-- Connectors added in claude.ai or Claude Desktop connect from Anthropic's cloud, so they can't reach an internal-only host. Claude Code connects from your own machine, so it's unaffected.
+- **OAuth (default).** With no token set up, run `/mcp`, pick `pagebin` and sign in through the browser. Pagebin is an OAuth 2.1 server (PKCE, dynamic client registration, the standard discovery documents).
+- **API token.** Create one in Pagebin under Settings → API tokens (scopes `pages:read` + `pages:write`) and save it to `~/.config/pagebin/token`:
 
-API tokens always work.
+  ```bash
+  mkdir -p ~/.config/pagebin && umask 077 && printf '%s' 'pb_...' > ~/.config/pagebin/token
+  ```
+
+  When that file exists the plugin sends the token. Delete the file to go back to OAuth.
+
+Use a token when OAuth isn't possible: some MCP clients refuse OAuth over plain `http://` unless the host is `localhost`. Tokens work over `http` and `https`.
+
+The token is read from a file because Claude Code doesn't pass token-like environment variables (such as `PAGEBIN_TOKEN`) to the plugin's header script. See `plugin/scripts/auth-headers.sh`.
+
+Connectors added in claude.ai or Claude Desktop connect from Anthropic's cloud, so they can't reach an internal-only host. Claude Code connects from your own machine, so it's unaffected.
 
 ---
 
@@ -92,14 +141,14 @@ yarn workspace @pagebin/web build:theme     # theme files the server reads
 yarn dev                                    # API on :3000, Vite on :5173 (proxies /api, /mcp and pages)
 ```
 
-| Command | |
-|---|---|
-| `yarn build` | shared → web (Vite + page theme) → server |
-| `yarn lint` / `yarn typecheck` | ESLint / TypeScript across workspaces |
-| `yarn test` | Unit tests (server tests use a temp SQLite DB; set `TEST_DATABASE_URL` for Postgres) |
-| `yarn test:e2e` | Playwright smoke tests against the production build (run `yarn build` first) |
-| `yarn workspace @pagebin/server db:generate` | New migrations for both databases after changing `src/db/schema.*.ts` |
-| `docker build --secret id=npm_token,env=NODE_AUTH_TOKEN -t pagebin .` | Build the image |
+| Command                                                               |                                                                                      |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `yarn build`                                                          | shared → web (Vite + page theme) → server                                            |
+| `yarn lint` / `yarn typecheck`                                        | ESLint / TypeScript across workspaces                                                |
+| `yarn test`                                                           | Unit tests (server tests use a temp SQLite DB; set `TEST_DATABASE_URL` for Postgres) |
+| `yarn test:e2e`                                                       | Playwright smoke tests against the production build (run `yarn build` first)         |
+| `yarn workspace @pagebin/server db:generate`                          | New migrations for both databases after changing `src/db/schema.*.ts`                |
+| `docker build --secret id=npm_token,env=NODE_AUTH_TOKEN -t pagebin .` | Build the image                                                                      |
 
 ### Project layout
 
@@ -128,6 +177,7 @@ yarn dev                                    # API on :3000, Vite on :5173 (proxi
 ├── packages/shared/                  # zod schemas, types, reserved slugs (used by both apps)
 ├── plugin/                           # Claude plugin: .mcp.json, /pagebin:share, skill
 ├── e2e/                              # Playwright smoke tests
+├── deploy/                           # ready-made compose files: sqlite, postgres, traefik
 ├── Dockerfile  docker-compose.yml  .env.example
 └── docs/SPEC.md  DESIGN_SYSTEM.md
 ```

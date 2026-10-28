@@ -1,0 +1,56 @@
+# Pagebin with SQLite, exposed directly on a port. The simplest setup.
+#
+#   mkdir -p data secrets
+#   sudo chown 1000:1000 data                      # the app runs as uid 1000 (see README → Data folder permissions)
+#   openssl rand -base64 48 > secrets/session_secret
+#   docker compose up -d
+#
+# Database and uploaded files live in ./data. Back up that folder.
+name: pagebin
+
+services:
+  pagebin:
+    image: ghcr.io/bernardoestrada/pagebin:latest
+    container_name: pagebin
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    volumes:
+      - ./data:/data
+    secrets:
+      - session_secret
+    environment:
+      # --- Required ---
+      PUBLIC_URL: http://localhost:3000 # how people reach the app (links, cookies, OAuth)
+      SESSION_SECRET__FILE: /run/secrets/session_secret
+
+      # --- Identity & pages ---
+      SERVICE_NAME: Pagebin
+      PAGE_ISOLATION: sandbox # or "origin" with PAGES_URL (see README → How pages are isolated)
+      SHARED_VIA_BANNER: 'false'
+      DEFAULT_THEME: navigator
+
+      # --- Storage & limits ---
+      DATA_DIR: /data # SQLite at /data/pagebin.db, files at /data/blobs
+      MAX_PAGE_SIZE_MB: 10
+      MAX_FILES_PER_PAGE: 500
+
+      # --- Sessions ---
+      SESSION_TTL_DAYS: 30
+      COOKIE_SECURE: auto # Secure cookies when PUBLIC_URL is https
+      TRUST_PROXY: 'false' # exposed directly, no reverse proxy
+
+      # --- Sign-in ---
+      PASSWORD_LOGIN_ENABLED: 'true'
+      OAUTH_ENABLED: 'true' # OAuth for MCP clients; API tokens always work
+      # First admin (optional; otherwise the first visit shows a setup screen):
+      # ADMIN_USERNAME: admin
+      # ADMIN_EMAIL: admin@example.com
+      # ADMIN_PASSWORD__FILE: /run/secrets/admin_password
+
+      TZ: Etc/UTC
+      LOG_LEVEL: log
+
+secrets:
+  session_secret:
+    file: ./secrets/session_secret

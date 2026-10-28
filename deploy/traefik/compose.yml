@@ -1,0 +1,75 @@
+# Pagebin with SQLite behind an existing Traefik (HTTPS terminated by Traefik).
+#
+#   mkdir -p data secrets
+#   sudo chown 1000:1000 data                      # the app runs as uid 1000 (see README → Data folder permissions)
+#   openssl rand -base64 48 > secrets/session_secret
+#   docker compose up -d
+#
+# Change the hostname, the entrypoint/certresolver names and the network to match your Traefik.
+# For Postgres, add the postgres service and DATABASE_URL from ../postgres/compose.yml.
+name: pagebin
+
+services:
+  pagebin:
+    image: ghcr.io/bernardoestrada/pagebin:latest
+    container_name: pagebin
+    restart: unless-stopped
+    # No ports: Traefik reaches the container over the shared network.
+    volumes:
+      - ./data:/data
+    secrets:
+      - session_secret
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: proxy
+      traefik.http.routers.pagebin.rule: Host(`pagebin.example.com`)
+      traefik.http.routers.pagebin.entrypoints: websecure
+      traefik.http.routers.pagebin.tls.certresolver: letsencrypt
+      traefik.http.services.pagebin.loadbalancer.server.port: '3000'
+      # With PAGE_ISOLATION=origin, also route the PAGES_URL host here:
+      # traefik.http.routers.pagebin.rule: Host(`pagebin.example.com`) || Host(`pages.example.com`)
+    environment:
+      # --- Required ---
+      PUBLIC_URL: https://pagebin.example.com
+      SESSION_SECRET__FILE: /run/secrets/session_secret
+
+      # --- Reverse proxy ---
+      # Trust X-Forwarded-* from Traefik so client IPs (login rate limits) are right.
+      # "true" is fine when only Traefik can reach the container; otherwise use its network CIDR.
+      TRUST_PROXY: 'true'
+      COOKIE_SECURE: auto # Secure cookies, since PUBLIC_URL is https
+
+      # --- Identity & pages ---
+      SERVICE_NAME: Pagebin
+      PAGE_ISOLATION: sandbox
+      # PAGES_URL: https://pages.example.com   # with PAGE_ISOLATION=origin
+      SHARED_VIA_BANNER: 'true'
+      DEFAULT_THEME: navigator
+
+      # --- Storage & limits ---
+      DATA_DIR: /data
+      MAX_PAGE_SIZE_MB: 10
+      MAX_FILES_PER_PAGE: 500
+
+      # --- Sessions & sign-in ---
+      SESSION_TTL_DAYS: 30
+      PASSWORD_LOGIN_ENABLED: 'true'
+      OAUTH_ENABLED: 'true'
+      # Single sign-on (optional). Redirect URI: https://pagebin.example.com/api/auth/oidc/callback
+      # OIDC_ISSUER: https://auth.example.com/application/o/pagebin/
+      # OIDC_CLIENT_ID: pagebin
+      # OIDC_CLIENT_SECRET__FILE: /run/secrets/oidc_client_secret
+      # OIDC_ALLOWED_GROUPS: pagebin-users
+      # OIDC_ADMIN_GROUPS: pagebin-admins
+
+      TZ: Etc/UTC
+      LOG_LEVEL: log
+
+secrets:
+  session_secret:
+    file: ./secrets/session_secret
+
+networks:
+  default:
+    name: proxy
+    external: true
