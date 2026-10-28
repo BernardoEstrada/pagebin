@@ -11,7 +11,7 @@ Pagebin hosts static pages (HTML/CSS/JS, multi-file sites, or Markdown) at `<PAG
 
 | Tool | Use it to |
 |---|---|
-| `create_page` | Publish a new page: `slug`, `title`, and one of `html`, `markdown` or `files`. |
+| `create_page` | Publish a new page: `slug`, `title`, `tags`, and one of `html`, `markdown` or `files`. |
 | `update_page` | Upload a new version of a page you own (`note` describes the change). Old versions stay available. |
 | `get_page` | Read a page's metadata, versions and source before editing it. |
 | `list_pages` | Find pages (search, folder, tag, mine/shared/pinned). |
@@ -45,6 +45,17 @@ Default to **`private`** unless the user says otherwise.
 - `unlisted`: anyone with the link.
 - `private`: only people the user shares it with in Pagebin.
 - `password`: anyone with the link and the password (needs `password`).
+
+## Tags
+
+Always pass `tags` to `create_page`, and always include **`ai`** so people can tell the page was made by an agent. You can add:
+
+- `claude`, to say which agent made it;
+- one to three topic tags, such as `report`, `dashboard`, `prototype` or the project name.
+
+Use short lowercase names. Tags that don't exist yet are created, so reuse names the user already has (see the tags on pages from `list_pages`) rather than near-duplicates. If the user names tags, use those (still including `ai`).
+
+`update_page` adds the tags you pass and never removes any, so pass `tags: ["ai"]` when updating a page that doesn't have it yet.
 
 ## Link previews
 
