@@ -3,9 +3,7 @@
     "pagebin": {
       "type": "http",
       "url": "${PAGEBIN_URL}/mcp",
-      "headers": {
-        "Authorization": "Bearer ${PAGEBIN_TOKEN}"
-      }
+      "headersHelper": "\"${CLAUDE_PLUGIN_ROOT}/scripts/auth-headers.sh\""
     }
   }
 }

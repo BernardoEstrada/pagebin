@@ -306,12 +306,13 @@ Token scopes: read tools need `pages:read`; write tools need `pages:write`.
 plugin/
 ├── .claude-plugin/plugin.json
 ├── .mcp.json                 # "pagebin": { type: "http", url: "${PAGEBIN_URL}/mcp",
-│                             #   headers: { Authorization: "Bearer ${PAGEBIN_TOKEN}" } }
+│                             #   headersHelper: scripts/auth-headers.sh }
+├── scripts/auth-headers.sh   # token from ~/.config/pagebin/token if present, else no header (OAuth)
 ├── commands/share.md         # /pagebin:share [file-or-dir] [slug] [visibility]
 └── skills/pagebin/SKILL.md   # how to build good shareable pages
 ```
 - The repo root also gets `.claude-plugin/marketplace.json`, so it installs with `/plugin marketplace add <owner>/<repo>`.
-- **OAuth variant:** documented. Drop the `headers` line and Claude Code runs the OAuth flow.
+- **Auth:** OAuth by default. If `~/.config/pagebin/token` exists, the header script sends it as a Bearer token instead.
 - **Skill content:**
   - prefer a single self-contained `index.html`; relative paths only
   - in sandbox mode, guard storage APIs with `try/catch`
