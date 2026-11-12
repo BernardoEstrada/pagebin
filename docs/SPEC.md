@@ -541,7 +541,7 @@ The GitHub Packages token (needed once the design system is installed) is passed
 4. **Slug changes don't redirect** (that feature wasn't picked).
 5. **Admins see everything,** including private pages, and appear as owners in permission checks.
 6. **Viewers cannot re-share.**
-7. **Plugin defaults to bearer tokens;** OAuth is the documented alternative.
+7. **Plugin defaults to OAuth;** an API token in `~/.config/pagebin/token` is the alternative (see §9).
 8. **Markdown is rendered once at upload,** not on every request.
 9. **Pin for everyone / unpin for everyone** is open to any signed-in user who can see the page, as you specified.
 
