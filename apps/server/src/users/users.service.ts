@@ -290,6 +290,13 @@ export class UsersService implements OnApplicationBootstrap {
         user = { ...user, role };
       }
     }
+    if (user.mustChangePassword && user.status === 'active') {
+      // The provider vouches for them, so they don't need the temporary password. Drop it instead of
+      // leaving a password the admin knows; the account signs in through the provider from now on.
+      const patch = { passwordHash: null, mustChangePassword: false, authSource: 'oidc' as const };
+      await db.update(t.users).set(patch).where(eq(t.users.id, user.id));
+      user = { ...user, ...patch };
+    }
     if (user.email && claims.emailVerified) await this.grants.activatePending(user);
     return user;
   }

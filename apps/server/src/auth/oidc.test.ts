@@ -1,6 +1,7 @@
 import { createServer, type Server } from 'node:http';
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Signer } from '../common/crypto.js';
 import { setup } from '../test/helpers.js';
@@ -115,5 +116,24 @@ describe('OIDC sign-in', () => {
   it('links to the existing account when the email is verified', async () => {
     const lee = await env.user('lee');
     expect((await signIn({ sub: 'lee', email: 'lee@example.com', email_verified: true })).id).toBe(lee.user.id);
+  });
+
+  it('skips the initial password on admin-created accounts and drops the temporary one', async () => {
+    const { user, temporaryPassword } = await users.createWithTempPassword({ username: 'mia', email: 'mia@example.com', role: 'member' });
+    const who = { sub: 'mia', email: 'mia@example.com', email_verified: true };
+    expect(await signIn(who)).toMatchObject({ id: user.id, mustChangePassword: false, authSource: 'oidc' });
+    expect(await users.byId(user.id)).toMatchObject({ mustChangePassword: false, passwordHash: null, authSource: 'oidc' });
+    await expect(env.auth.checkCredentials('mia', temporaryPassword)).rejects.toThrow('Wrong username or password.');
+
+    // Same after an admin resets the password of an account that is already linked.
+    await users.resetPassword(user.id);
+    expect((await signIn(who)).mustChangePassword).toBe(false);
+  });
+
+  it('keeps a password the user chose', async () => {
+    const { user } = await users.createWithTempPassword({ username: 'noa', email: 'noa@example.com', role: 'member' });
+    await env.database.db.update(env.database.t.users).set({ mustChangePassword: false }).where(eq(env.database.t.users.id, user.id));
+    await signIn({ sub: 'noa', email: 'noa@example.com', email_verified: true });
+    expect(await users.byId(user.id)).toMatchObject({ authSource: 'local', passwordHash: expect.any(String) });
   });
 });
