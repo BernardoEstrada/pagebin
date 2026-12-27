@@ -8,5 +8,7 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     environment: 'node',
     testTimeout: 20_000,
+    // Every test file shares the one Postgres database, so they can't run at the same time.
+    fileParallelism: !process.env.TEST_DATABASE_URL,
   },
 });
