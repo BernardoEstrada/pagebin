@@ -42,6 +42,7 @@ Pagebin is a self-hosted app for publishing static pages (HTML/CSS/JS, zip bundl
   - `OIDC_ALLOWED_GROUPS`: group allow-list, read from `OIDC_GROUPS_CLAIM`
 - `OIDC_ADMIN_GROUPS`: members get role `admin` (re-checked on every login).
 - If an existing local account has the same **verified** email, the OIDC identity is linked to it.
+- If the email is **unverified** and another account already uses it, a separate account is created without an email. Unverified emails never link accounts.
 - `PASSWORD_LOGIN_ENABLED=false` hides the password form (OIDC-only setups). The bootstrap admin can always use `/login?local=1`.
 
 ### 2.3 Sessions & tokens

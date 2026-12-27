@@ -263,9 +263,12 @@ export class UsersService implements OnApplicationBootstrap {
       [user] = await db.select().from(t.users).where(eq(t.users.email, claims.email.toLowerCase())).limit(1);
     }
     if (!user) {
+      // An unverified email can't prove ownership of an account that already uses it, so the new
+      // account is created without the email instead of being linked or refused.
+      const email = claims.email && (await this.emailTaken(claims.email)) ? null : claims.email;
       user = await this.insert({
         username: await this.freeUsername(claims.preferredUsername ?? claims.email?.split('@')[0] ?? 'user'),
-        email: claims.email,
+        email,
         emailVerified: claims.emailVerified,
         displayName: claims.name ?? undefined,
         role: claims.isAdmin ? 'admin' : 'member',
@@ -289,6 +292,12 @@ export class UsersService implements OnApplicationBootstrap {
     }
     if (user.email && claims.emailVerified) await this.grants.activatePending(user);
     return user;
+  }
+
+  private async emailTaken(email: string): Promise<boolean> {
+    const { db, t } = this.database;
+    const [row] = await db.select({ id: t.users.id }).from(t.users).where(eq(t.users.email, email.toLowerCase())).limit(1);
+    return !!row;
   }
 
   private async freeUsername(base: string): Promise<string> {
